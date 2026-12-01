@@ -61,6 +61,7 @@ import type {
   DeleteMeetLogin200Data,
   DeleteMeetWorkspace200Data,
   DeleteScheduledBotResponseData,
+  DeleteStorageConfig200Data,
   DeleteTeamsLogin200Data,
   DeleteTeamsWorkspace200Data,
   DeleteZoomCredential200Data,
@@ -72,6 +73,7 @@ import type {
   GetMeetLoginUtilization200Data,
   GetMeetWorkspace200Data,
   GetScheduledBotResponseData,
+  GetStorageConfig200Data,
   GetTeamsLogin200Data,
   GetTeamsLoginUtilization200Data,
   GetTeamsWorkspace200Data,
@@ -94,13 +96,22 @@ import type {
   ListTeamsWorkspacesParams,
   ListZoomCredentials200DataItem,
   ListZoomCredentialsParams,
+  PauseBotRecording200Data,
+  PauseBotRecordingBody,
   ResendFinalWebhookResponseData,
   ResubscribeCalendarResponseData,
+  ResumeBotRecording200Data,
+  ResumeBotRecordingBody,
   RetranscribeBot200Data,
   RetranscribeBotBody,
   RetryCallbackRequestBodyInput,
   RetryCallbackResponseData,
+  SendChatMessage200Data,
+  SendChatMessageBody,
+  SetStorageConfig200Data,
+  SetStorageConfigBody,
   SyncCalendarResponseData,
+  TestStorageConfig200Data,
   UpdateBotConfig200Data,
   UpdateBotConfigBody,
   UpdateCalendarBotRequestBodyInput,
@@ -119,13 +130,8 @@ import type {
   UpdateTeamsWorkspace200Data,
   UpdateTeamsWorkspaceBody,
   UpdateZoomCredential200Data,
-  PauseBotRecording200Data,
-  PauseBotRecordingBody,
-  ResumeBotRecording200Data,
-  ResumeBotRecordingBody,
-  SendChatMessage200Data,
-  SendChatMessageBody,
-  UpdateZoomCredentialBody
+  UpdateZoomCredentialBody,
+  VerifyMeetWorkspace200Data
 } from "../generated/v2/schema"
 import type { ApiResponse, ApiResponseV2, BatchApiResponseV2, ListApiResponseV2 } from "./api"
 
@@ -368,6 +374,9 @@ export interface BaasClientV2Methods {
   deleteMeetWorkspace(params: {
     workspace_id: string
   }): Promise<ApiResponseV2<DeleteMeetWorkspace200Data>>
+  verifyMeetWorkspace(params: {
+    workspace_id: string
+  }): Promise<ApiResponseV2<VerifyMeetWorkspace200Data>>
   createMeetLogin(params: CreateMeetLoginBody): Promise<ApiResponseV2<CreateMeetLogin201Data>>
   listMeetLogins(params?: ListMeetLoginsParams): Promise<ApiResponseV2<ListMeetLogins200DataItem[]>>
   getMeetLoginUtilization(): Promise<ApiResponseV2<GetMeetLoginUtilization200Data>>
@@ -418,6 +427,10 @@ export interface BaasClientV2Methods {
     body: UpdateZoomCredentialBody
   }): Promise<ApiResponseV2<UpdateZoomCredential200Data>>
   deleteZoomCredential(params: { id: string }): Promise<ApiResponseV2<DeleteZoomCredential200Data>>
+  getStorageConfig(): Promise<ApiResponseV2<GetStorageConfig200Data>>
+  setStorageConfig(params: SetStorageConfigBody): Promise<ApiResponseV2<SetStorageConfig200Data>>
+  deleteStorageConfig(): Promise<ApiResponseV2<DeleteStorageConfig200Data>>
+  testStorageConfig(): Promise<ApiResponseV2<TestStorageConfig200Data>>
   getApiKey(): string
   getBaseUrl(): string
 }

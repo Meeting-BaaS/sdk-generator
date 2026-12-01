@@ -22,6 +22,7 @@ import { getBotsMock } from "../src/generated/v2/api/bots/bots.msw"
 import { getCalendarsMock as getV2CalendarsMock } from "../src/generated/v2/api/calendars/calendars.msw"
 import { getMeetLoginsMock } from "../src/generated/v2/api/meet-logins/meet-logins.msw"
 import { getMeetWorkspacesMock } from "../src/generated/v2/api/meet-workspaces/meet-workspaces.msw"
+import { getStorageMock } from "../src/generated/v2/api/storage/storage.msw"
 import { getTeamsLoginsMock } from "../src/generated/v2/api/teams-logins/teams-logins.msw"
 import { getTeamsWorkspacesMock } from "../src/generated/v2/api/teams-workspaces/teams-workspaces.msw"
 import { getZoomCredentialsMock } from "../src/generated/v2/api/zoom-credentials/zoom-credentials.msw"
@@ -32,6 +33,7 @@ const v2Mocks: HttpHandler[] = [
   ...getV2CalendarsMock(),
   ...getMeetLoginsMock(),
   ...getMeetWorkspacesMock(),
+  ...getStorageMock(),
   ...getTeamsLoginsMock(),
   ...getTeamsWorkspacesMock(),
   ...getZoomCredentialsMock()

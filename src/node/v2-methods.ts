@@ -34,6 +34,7 @@ import type {
   DeleteMeetLogin200Data,
   DeleteMeetWorkspace200Data,
   DeleteScheduledBotResponseData,
+  DeleteStorageConfig200Data,
   DeleteTeamsLogin200Data,
   DeleteTeamsWorkspace200Data,
   DeleteZoomCredential200Data,
@@ -46,6 +47,7 @@ import type {
   GetMeetLoginUtilization200Data,
   GetMeetWorkspace200Data,
   GetScheduledBotResponseData,
+  GetStorageConfig200Data,
   GetTeamsLogin200Data,
   GetTeamsLoginUtilization200Data,
   GetTeamsWorkspace200Data,
@@ -85,7 +87,10 @@ import type {
   RetryCallbackResponseData,
   SendChatMessage200Data,
   SendChatMessageBody,
+  SetStorageConfig200Data,
+  SetStorageConfigBody,
   SyncCalendarResponseData,
+  TestStorageConfig200Data,
   UpdateBotConfig200Data,
   UpdateBotConfigBody,
   UpdateCalendarBotRequestBodyInput,
@@ -104,7 +109,8 @@ import type {
   UpdateTeamsWorkspace200Data,
   UpdateTeamsWorkspaceBody,
   UpdateZoomCredential200Data,
-  UpdateZoomCredentialBody
+  UpdateZoomCredentialBody,
+  VerifyMeetWorkspace200Data
 } from "../generated/v2/schema"
 import {
   type ApiResponseV2,
@@ -1002,6 +1008,25 @@ export function createV2Methods(state: ClientState): BaasClientV2Methods {
       )
     },
 
+    async verifyMeetWorkspace(params: {
+      workspace_id: string
+    }): Promise<ApiResponseV2<VerifyMeetWorkspace200Data>> {
+      const { verifyMeetWorkspace: verifyMeetWorkspaceApi } = await import(
+        "../generated/v2/api/meet-workspaces/meet-workspaces.js"
+      )
+      const { verifyMeetWorkspaceParams } = await import(
+        "../generated/v2/api/meet-workspaces/meet-workspaces.zod.js"
+      )
+
+      return apiWrapperV2<VerifyMeetWorkspace200Data, { workspace_id: string }>(
+        (params: { workspace_id: string }, options: AxiosRequestConfig) =>
+          verifyMeetWorkspaceApi(params.workspace_id, options),
+        verifyMeetWorkspaceParams,
+        params,
+        state.getOptions()
+      )
+    },
+
     // Meet login methods
     async createMeetLogin(
       params: CreateMeetLoginBody
@@ -1400,6 +1425,47 @@ export function createV2Methods(state: ClientState): BaasClientV2Methods {
         params,
         state.getOptions()
       )
+    },
+
+    // Storage configuration methods (Bring Your Own Storage)
+    async getStorageConfig(): Promise<ApiResponseV2<GetStorageConfig200Data>> {
+      const { getStorageConfig: getStorageConfigApi } = await import(
+        "../generated/v2/api/storage/storage.js"
+      )
+
+      return apiWrapperV2NoParams(getStorageConfigApi, state.getOptions())
+    },
+
+    async setStorageConfig(
+      params: SetStorageConfigBody
+    ): Promise<ApiResponseV2<SetStorageConfig200Data>> {
+      const { setStorageConfig: setStorageConfigApi } = await import(
+        "../generated/v2/api/storage/storage.js"
+      )
+      const { setStorageConfigBody } = await import("../generated/v2/api/storage/storage.zod.js")
+
+      return apiWrapperV2<SetStorageConfig200Data, SetStorageConfigBody>(
+        setStorageConfigApi,
+        setStorageConfigBody as z.ZodType<SetStorageConfigBody>,
+        params,
+        state.getOptions()
+      )
+    },
+
+    async deleteStorageConfig(): Promise<ApiResponseV2<DeleteStorageConfig200Data>> {
+      const { deleteStorageConfig: deleteStorageConfigApi } = await import(
+        "../generated/v2/api/storage/storage.js"
+      )
+
+      return apiWrapperV2NoParams(deleteStorageConfigApi, state.getOptions())
+    },
+
+    async testStorageConfig(): Promise<ApiResponseV2<TestStorageConfig200Data>> {
+      const { testStorageConfig: testStorageConfigApi } = await import(
+        "../generated/v2/api/storage/storage.js"
+      )
+
+      return apiWrapperV2NoParams(testStorageConfigApi, state.getOptions())
     },
 
     getApiKey(): string {

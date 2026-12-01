@@ -254,6 +254,7 @@ Manage Google Workspace SAML SSO workspaces. A meet workspace holds the cert + p
 | `getMeetWorkspace` | Get a meet workspace | [`{ workspace_id: string }`](https://docs.meetingbaas.com/api-v2/reference/meet-workspaces/getMeetWorkspace) |
 | `updateMeetWorkspace` | Rename, rotate keypair, or re-enable a workspace | [`{ workspace_id: string; body: UpdateMeetWorkspaceBody }`](https://docs.meetingbaas.com/api-v2/reference/meet-workspaces/updateMeetWorkspace) |
 | `deleteMeetWorkspace` | Delete a meet workspace (cascades to its logins) | [`{ workspace_id: string }`](https://docs.meetingbaas.com/api-v2/reference/meet-workspaces/deleteMeetWorkspace) |
+| `verifyMeetWorkspace` | Check the stored configuration of a meet workspace (read-only; does not contact Google) | [`{ workspace_id: string }`](https://docs.meetingbaas.com/api-v2/reference/meet-workspaces/verifyMeetWorkspace) |
 
 ### Meet Login Management
 
@@ -292,3 +293,14 @@ Manage individual Microsoft 365 accounts attached to a teams workspace. Password
 | `getTeamsLogin` | Get a teams login | [`{ credential_id: string }`](https://docs.meetingbaas.com/api-v2/reference/teams-logins/getTeamsLogin) |
 | `updateTeamsLogin` | Rename, change password/`email_group`, or re-enable a login | [`{ credential_id: string; body: UpdateTeamsLoginBody }`](https://docs.meetingbaas.com/api-v2/reference/teams-logins/updateTeamsLogin) |
 | `deleteTeamsLogin` | Delete a teams login | [`{ credential_id: string }`](https://docs.meetingbaas.com/api-v2/reference/teams-logins/deleteTeamsLogin) |
+
+### Storage Configuration (Bring Your Own Storage)
+
+Point Meeting BaaS at object storage you own. Once set, recordings, audio chunks, transcripts, screenshots and bot logs for new bots are written to your buckets. Secret keys are write-only and never returned.
+
+| Method | Description | Parameters |
+| ------ | ----------- | ---------- |
+| `getStorageConfig` | Get the current storage configuration | _no params_ — [docs](https://docs.meetingbaas.com/api-v2/reference/storage/getStorageConfig) |
+| `setStorageConfig` | Set or replace the storage configuration (verified before it is accepted) | [`SetStorageConfigBody`](https://docs.meetingbaas.com/api-v2/reference/storage/setStorageConfig) |
+| `deleteStorageConfig` | Remove the storage configuration | _no params_ — [docs](https://docs.meetingbaas.com/api-v2/reference/storage/deleteStorageConfig) |
+| `testStorageConfig` | Re-run the access check against the current configuration | _no params_ — [docs](https://docs.meetingbaas.com/api-v2/reference/storage/testStorageConfig) |
