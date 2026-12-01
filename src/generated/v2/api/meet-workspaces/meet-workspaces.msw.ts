@@ -20,7 +20,8 @@ import type {
   DeleteMeetWorkspace200,
   GetMeetWorkspace200,
   ListMeetWorkspaces200,
-  UpdateMeetWorkspace200
+  UpdateMeetWorkspace200,
+  VerifyMeetWorkspace200
 } from '../../schema';
 
 
@@ -41,6 +42,8 @@ export const getUpdateMeetWorkspaceResponseMock = (overrideResponse: Partial< Up
       },null,]), created_at: faker.string.alpha(20), updated_at: faker.string.alpha(20)}, ...overrideResponse})
 
 export const getDeleteMeetWorkspaceResponseMock = (overrideResponse: Partial< DeleteMeetWorkspace200 > = {}): DeleteMeetWorkspace200 => ({success: faker.datatype.boolean(), data: {message: faker.string.alpha(20)}, ...overrideResponse})
+
+export const getVerifyMeetWorkspaceResponseMock = (overrideResponse: Partial< VerifyMeetWorkspace200 > = {}): VerifyMeetWorkspace200 => ({success: faker.datatype.boolean(), data: {workspace_id: faker.string.uuid(), ok: faker.datatype.boolean(), checks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({name: faker.helpers.arrayElement(['certificate_valid','key_matches_certificate','certificate_not_expired','workspace_active','has_active_login','logins_match_domain'] as const), status: faker.helpers.arrayElement(['pass','fail','warn'] as const), message: faker.string.alpha(20)})), logins: {total: faker.number.int({min: undefined, max: undefined}), active: faker.number.int({min: undefined, max: undefined})}, last_error: faker.helpers.arrayElement([{message: faker.string.alpha(20), at: faker.helpers.arrayElement([faker.string.alpha(20),null,])},null,]), verified_at: faker.string.alpha(20)}, ...overrideResponse})
 
 
 export const getCreateMeetWorkspaceMockHandler = (overrideResponse?: CreateMeetWorkspace201 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CreateMeetWorkspace201> | CreateMeetWorkspace201)) => {
@@ -102,9 +105,22 @@ export const getDeleteMeetWorkspaceMockHandler = (overrideResponse?: DeleteMeetW
       })
   })
 }
+
+export const getVerifyMeetWorkspaceMockHandler = (overrideResponse?: VerifyMeetWorkspace200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<VerifyMeetWorkspace200> | VerifyMeetWorkspace200)) => {
+  return http.post('https://api.meetingbaas.com/v2/meet-workspaces/:workspaceId/verify', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined 
+            ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse) 
+            : getVerifyMeetWorkspaceResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  })
+}
 export const getMeetWorkspacesMock = () => [
   getCreateMeetWorkspaceMockHandler(),
   getListMeetWorkspacesMockHandler(),
   getGetMeetWorkspaceMockHandler(),
   getUpdateMeetWorkspaceMockHandler(),
-  getDeleteMeetWorkspaceMockHandler()]
+  getDeleteMeetWorkspaceMockHandler(),
+  getVerifyMeetWorkspaceMockHandler()]

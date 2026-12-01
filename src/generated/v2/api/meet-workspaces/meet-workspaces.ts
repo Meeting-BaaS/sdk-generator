@@ -17,7 +17,8 @@ import type {
   ListMeetWorkspaces200,
   ListMeetWorkspacesParams,
   UpdateMeetWorkspace200,
-  UpdateMeetWorkspaceBody
+  UpdateMeetWorkspaceBody,
+  VerifyMeetWorkspace200
 } from "../../schema"
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
@@ -41,7 +42,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
     2. Set Sign-in URL to `https://api.meetingbaas.com/v2/meet-sso/sign-in` and Sign-out URL to `https://api.meetingbaas.com/v2/meet-sso/sign-out` in the same SSO profile. Enable "Use a domain-specific issuer" and assign the SSO profile to all users.
     3. Create one or more Workspace users that bots will sign in as, complete the "Welcome to Workspace" interactive login for each, and set language to "English (United States)".
     4. Add `meet_logins` (one per Workspace user) referencing this `workspace_id`.
-    5. Optionally call `POST /v2/meet-workspaces/:workspace_id/verify` to run pre-flight checks.
+    5. Optionally call `POST /v2/meet-workspaces/:workspace_id/verify` to check the stored configuration (certificate, key, logins). It does not test the Google Admin console setup.
 
     **Security:** The cert and key are encrypted at rest using AES-256-GCM. `private_key_pem` is never echoed in any response — including subsequent GETs. If you need it back, you must rotate via PATCH.
 
@@ -161,8 +162,36 @@ export const deleteMeetWorkspace = (
     options
   )
 }
+/**
+ * Check the configuration we store for a meet workspace. Read-only: nothing on the workspace or its logins is changed.
+
+    **Checks, returned in this order:**
+    - `certificate_valid`: the stored certificate decrypts and parses as X.509.
+    - `key_matches_certificate`: the stored private key belongs to the stored certificate.
+    - `certificate_not_expired`: the certificate is within its validity period (`warn` when it expires within 30 days).
+    - `workspace_active`: the workspace `state` is `active`.
+    - `has_active_login`: at least one login on the workspace has `state` `active`.
+    - `logins_match_domain`: every login email is on the workspace `domain` or a subdomain of it (`warn` otherwise).
+
+    Each check has a `status` of `pass`, `fail` or `warn` and a `message`. `ok` is `true` when no check has status `fail`; warnings do not affect it.
+
+    **What it cannot detect:** This endpoint makes no call to Google, so it cannot see problems in the Google Admin console: the certificate not uploaded to the SSO profile, the SSO profile not assigned to the user, or the "Welcome to Workspace" flow not completed. A response with `ok: true` means the stored configuration is consistent, not that a bot will sign in.
+
+    Returns 404 if the workspace is not found or does not belong to your team.
+ * @summary Verify a meet workspace
+ */
+export const verifyMeetWorkspace = (
+  workspaceId: string,
+  options?: SecondParameter<typeof customInstance>
+) => {
+  return customInstance<VerifyMeetWorkspace200>(
+    { url: `/v2/meet-workspaces/${workspaceId}/verify`, method: "POST" },
+    options
+  )
+}
 export type CreateMeetWorkspaceResult = NonNullable<Awaited<ReturnType<typeof createMeetWorkspace>>>
 export type ListMeetWorkspacesResult = NonNullable<Awaited<ReturnType<typeof listMeetWorkspaces>>>
 export type GetMeetWorkspaceResult = NonNullable<Awaited<ReturnType<typeof getMeetWorkspace>>>
 export type UpdateMeetWorkspaceResult = NonNullable<Awaited<ReturnType<typeof updateMeetWorkspace>>>
 export type DeleteMeetWorkspaceResult = NonNullable<Awaited<ReturnType<typeof deleteMeetWorkspace>>>
+export type VerifyMeetWorkspaceResult = NonNullable<Awaited<ReturnType<typeof verifyMeetWorkspace>>>
