@@ -1000,12 +1000,173 @@ describe("BaasClient v2", () => {
       expect(result.success).toBe(true)
     })
 
+    it("should verify meet workspace successfully", async () => {
+      const mockResponse = createMockV2SuccessResponse({
+        workspace_id: workspaceId,
+        ok: true,
+        checks: [{ name: "certificate_valid", status: "pass", message: "Certificate is valid" }],
+        logins: { total: 2, active: 2 },
+        last_error: null,
+        verified_at: "2026-01-15T10:30:00Z"
+      })
+
+      server.use(
+        http.post(`https://api.meetingbaas.com/v2/meet-workspaces/${workspaceId}/verify`, () => {
+          return HttpResponse.json(mockResponse, { status: 200 })
+        })
+      )
+
+      const result = await client.verifyMeetWorkspace({ workspace_id: workspaceId })
+
+      expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.data.ok).toBe(true)
+        expect(result.data.checks[0].name).toBe("certificate_valid")
+      }
+    })
+
+    it("should reject a malformed workspace id before calling verify", async () => {
+      let requests = 0
+      server.use(
+        http.post("https://api.meetingbaas.com/v2/meet-workspaces/:id/verify", () => {
+          requests++
+          return HttpResponse.json(createMockV2SuccessResponse({}), { status: 200 })
+        })
+      )
+
+      const result = await client.verifyMeetWorkspace({ workspace_id: "not-a-uuid" })
+
+      expect(result.success).toBe(false)
+      expect(requests).toBe(0)
+    })
+
     it("should infer meet workspace methods on v2 client", () => {
       expect(client).toHaveProperty("createMeetWorkspace")
       expect(client).toHaveProperty("listMeetWorkspaces")
       expect(client).toHaveProperty("getMeetWorkspace")
       expect(client).toHaveProperty("updateMeetWorkspace")
       expect(client).toHaveProperty("deleteMeetWorkspace")
+      expect(client).toHaveProperty("verifyMeetWorkspace")
+    })
+  })
+
+  describe("Storage configuration", () => {
+    const storageConfig = {
+      storage_config_id: "123e4567-e89b-12d3-a456-426614174000",
+      endpoint: "https://s3.eu-west-1.amazonaws.com",
+      region: "eu-west-1",
+      force_path_style: false,
+      artifacts_bucket: "acme-artifacts",
+      audio_chunks_bucket: "acme-audio-chunks",
+      logs_bucket: "acme-logs",
+      allow_transient_spill: false,
+      enabled: true
+    }
+    const storageConfigBody = {
+      endpoint: "https://s3.eu-west-1.amazonaws.com",
+      region: "eu-west-1",
+      artifacts_bucket: "acme-artifacts",
+      audio_chunks_bucket: "acme-audio-chunks",
+      logs_bucket: "acme-logs",
+      ingest_access_key_id: "ingest-key-id",
+      ingest_secret_access_key: "ingest-secret",
+      service_access_key_id: "service-key-id",
+      service_secret_access_key: "service-secret"
+    }
+
+    it("should get the storage configuration successfully", async () => {
+      server.use(
+        http.get("https://api.meetingbaas.com/v2/storage-config", () => {
+          return HttpResponse.json(createMockV2SuccessResponse(storageConfig), { status: 200 })
+        })
+      )
+
+      const result = await client.getStorageConfig()
+
+      expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.data.artifacts_bucket).toBe("acme-artifacts")
+      }
+    })
+
+    it("should set the storage configuration successfully", async () => {
+      let receivedBody: unknown
+      server.use(
+        http.put("https://api.meetingbaas.com/v2/storage-config", async ({ request }) => {
+          receivedBody = await request.json()
+          return HttpResponse.json(createMockV2SuccessResponse(storageConfig), { status: 200 })
+        })
+      )
+
+      const result = await client.setStorageConfig(storageConfigBody)
+
+      expect(result.success).toBe(true)
+      expect(receivedBody).toMatchObject({ artifacts_bucket: "acme-artifacts" })
+    })
+
+    it("should reject an incomplete storage configuration before calling the API", async () => {
+      let requests = 0
+      server.use(
+        http.put("https://api.meetingbaas.com/v2/storage-config", () => {
+          requests++
+          return HttpResponse.json(createMockV2SuccessResponse(storageConfig), { status: 200 })
+        })
+      )
+
+      const { service_secret_access_key: _omitted, ...incomplete } = storageConfigBody
+      // @ts-expect-error service_secret_access_key is required
+      const result = await client.setStorageConfig(incomplete)
+
+      expect(result.success).toBe(false)
+      expect(requests).toBe(0)
+    })
+
+    it("should delete the storage configuration successfully", async () => {
+      server.use(
+        http.delete("https://api.meetingbaas.com/v2/storage-config", () => {
+          return HttpResponse.json(
+            createMockV2SuccessResponse({
+              storage_config_id: storageConfig.storage_config_id,
+              enabled: false,
+              message: "Storage configuration removed"
+            }),
+            { status: 200 }
+          )
+        })
+      )
+
+      const result = await client.deleteStorageConfig()
+
+      expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.data.enabled).toBe(false)
+      }
+    })
+
+    it("should test the storage configuration and report an unhealthy bucket", async () => {
+      server.use(
+        http.post("https://api.meetingbaas.com/v2/storage-config/test", () => {
+          return HttpResponse.json(
+            createMockV2SuccessResponse({ ok: false, error: "AccessDenied on acme-logs" }),
+            { status: 200 }
+          )
+        })
+      )
+
+      const result = await client.testStorageConfig()
+
+      expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.data.ok).toBe(false)
+        expect(result.data.error).toBe("AccessDenied on acme-logs")
+      }
+    })
+
+    it("should infer storage configuration methods on v2 client", () => {
+      expect(client).toHaveProperty("getStorageConfig")
+      expect(client).toHaveProperty("setStorageConfig")
+      expect(client).toHaveProperty("deleteStorageConfig")
+      expect(client).toHaveProperty("testStorageConfig")
     })
   })
 

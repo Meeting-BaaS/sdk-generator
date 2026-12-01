@@ -6,7 +6,7 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { CreateCalendarBotRequestBodyInputAllOf } from "./createCalendarBotRequestBodyInputAllOf"
-import type { CreateCalendarBotRequestBodyInputAllOfFoureight } from "./createCalendarBotRequestBodyInputAllOfFoureight"
+import type { CreateCalendarBotRequestBodyInputAllOfFivetwo } from "./createCalendarBotRequestBodyInputAllOfFivetwo"
 
 export type CreateCalendarBotRequestBodyInput = CreateCalendarBotRequestBodyInputAllOf &
-  CreateCalendarBotRequestBodyInputAllOfFoureight
+  CreateCalendarBotRequestBodyInputAllOfFivetwo

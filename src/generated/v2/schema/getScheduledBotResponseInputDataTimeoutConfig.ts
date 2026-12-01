@@ -6,6 +6,7 @@
  * OpenAPI spec version: 2.0.0
  */
 
+import type { GetScheduledBotResponseInputDataTimeoutConfigBotDetection } from "./getScheduledBotResponseInputDataTimeoutConfigBotDetection"
 import type { GetScheduledBotResponseInputDataTimeoutConfigMaxRecordingDuration } from "./getScheduledBotResponseInputDataTimeoutConfigMaxRecordingDuration"
 import type { GetScheduledBotResponseInputDataTimeoutConfigNoOneJoinedTimeout } from "./getScheduledBotResponseInputDataTimeoutConfigNoOneJoinedTimeout"
 import type { GetScheduledBotResponseInputDataTimeoutConfigWaitingRoomTimeout } from "./getScheduledBotResponseInputDataTimeoutConfigWaitingRoomTimeout"
@@ -17,4 +18,6 @@ export type GetScheduledBotResponseInputDataTimeoutConfig = {
   no_one_joined_timeout: GetScheduledBotResponseInputDataTimeoutConfigNoOneJoinedTimeout
   /** Maximum recording duration in seconds (null if not set, max 12h) */
   max_recording_duration: GetScheduledBotResponseInputDataTimeoutConfigMaxRecordingDuration
+  /** The bot_detection stored for this bot. Null if it was created without it. */
+  bot_detection: GetScheduledBotResponseInputDataTimeoutConfigBotDetection
 }

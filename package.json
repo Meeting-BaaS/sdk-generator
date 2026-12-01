@@ -1,6 +1,6 @@
 {
   "name": "@meeting-baas/sdk",
-  "version": "6.2.16",
+  "version": "6.3.0",
   "description": "Official SDK for Meeting BaaS API - https://meetingbaas.com",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -36,9 +36,10 @@
     "openapi:clean": "rm -rf src/generated",
     "openapi:clean:v1": "rm -rf src/generated/v1",
     "openapi:clean:v2": "rm -rf src/generated/v2",
-    "openapi:generate": "pnpm openapi:clean && orval && pnpm lint:fix",
-    "openapi:generate:v1": "pnpm openapi:clean:v1 && orval --config orval.config.ts baasApiV1 baasZodV1 && pnpm lint:fix",
-    "openapi:generate:v2": "pnpm openapi:clean:v2 && orval --config orval.config.ts baasApiV2 baasZodV2 && pnpm lint:fix",
+    "openapi:generate": "pnpm openapi:clean && orval && pnpm openapi:fix && pnpm lint:fix",
+    "openapi:generate:v1": "pnpm openapi:clean:v1 && orval --config orval.config.ts baasApiV1 baasZodV1 && pnpm openapi:fix && pnpm lint:fix",
+    "openapi:generate:v2": "pnpm openapi:clean:v2 && orval --config orval.config.ts baasApiV2 baasZodV2 && pnpm openapi:fix && pnpm lint:fix",
+    "openapi:fix": "node scripts/fix-zod-defaults.js",
     "openapi:rebuild": "pnpm openapi:generate && pnpm build",
     "openapi:rebuild:v2": "pnpm openapi:generate:v2 && pnpm build",
     "prepublishOnly": "pnpm lint:fix && pnpm build"

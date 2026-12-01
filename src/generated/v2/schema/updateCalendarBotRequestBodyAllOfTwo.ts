@@ -38,11 +38,14 @@ Accepts a single HTTPS URL or an array of up to 5 HTTPS URLs pointing to image f
   bot_image?: UpdateCalendarBotRequestBodyAllOfTwoBotImage
   /** Configuration for how bot avatar images are displayed. Only relevant when multiple images are provided in bot_image. */
   bot_image_config?: UpdateCalendarBotRequestBodyAllOfTwoBotImageConfig
-  /** Participant names to ignore when evaluating auto-leave conditions.
+  /**
+   * **Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.
 
-The bot will not count participants matching these names when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging).
+Participant names to ignore when evaluating auto-leave conditions.
 
-By ignoring other bots' participant names, each bot can correctly detect when human participants have left and leave the meeting rather than remaining indefinitely. */
+The bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.
+   * @deprecated
+   */
   ignored_participant_names?: string[]
   /** The recording mode of the bot.
 
@@ -62,7 +65,7 @@ Available for Google Meet, Microsoft Teams, and Zoom meetings.
 
 Maximum: 4096 characters */
   entry_message?: UpdateCalendarBotRequestBodyAllOfTwoEntryMessage
-  /** Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). */
+  /** Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot. */
   timeout_config?: UpdateCalendarBotRequestBodyAllOfTwoTimeoutConfig
   /** Zoom-only configuration for authentication and join method.
 
@@ -79,6 +82,8 @@ Leave `null` for Google Meet and Microsoft Teams. */
 - credential_id: pin a specific login.
 - email_group: pool selector (preferred — takes priority).
 - fallback: 'fail' (default) or 'anonymous' on saturation.
+
+A login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.
 
 Leave null for anonymous Meet joins, Zoom, or Microsoft Teams. */
   meet_config?: UpdateCalendarBotRequestBodyAllOfTwoMeetConfig

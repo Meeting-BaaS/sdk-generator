@@ -18,6 +18,7 @@ import type { GetBotDetailsResponseDataExtra } from "./getBotDetailsResponseData
 import type { GetBotDetailsResponseDataJoinedAt } from "./getBotDetailsResponseDataJoinedAt"
 import type { GetBotDetailsResponseDataMeetingPlatform } from "./getBotDetailsResponseDataMeetingPlatform"
 import type { GetBotDetailsResponseDataMeetLoginCredentialId } from "./getBotDetailsResponseDataMeetLoginCredentialId"
+import type { GetBotDetailsResponseDataParticipantEvents } from "./getBotDetailsResponseDataParticipantEvents"
 import type { GetBotDetailsResponseDataParticipantsItem } from "./getBotDetailsResponseDataParticipantsItem"
 import type { GetBotDetailsResponseDataProviderUsage } from "./getBotDetailsResponseDataProviderUsage"
 import type { GetBotDetailsResponseDataRawTranscription } from "./getBotDetailsResponseDataRawTranscription"
@@ -77,6 +78,8 @@ export type GetBotDetailsResponseData = {
   transcription: GetBotDetailsResponseDataTranscription
   /** Signed URL to the chat messages JSON file (valid for 4 hours, null if not available) */
   chat_messages: GetBotDetailsResponseDataChatMessages
+  /** Signed URL to the participant events JSON file (valid for 4 hours, null if not available) */
+  participant_events: GetBotDetailsResponseDataParticipantEvents
   /** Array of transcription job IDs from the transcription provider */
   transcription_ids: GetBotDetailsResponseDataTranscriptionIds
   /** The transcription provider used (null if transcription is disabled or provider is 'none') */

@@ -31,6 +31,7 @@ export const GetBotStatusResponseDataStatus = {
   call_ended: "call_ended",
   recording_succeeded: "recording_succeeded",
   recording_failed: "recording_failed",
+  retrying: "retrying",
   api_request_stop: "api_request_stop",
   bot_rejected: "bot_rejected",
   bot_removed: "bot_removed",

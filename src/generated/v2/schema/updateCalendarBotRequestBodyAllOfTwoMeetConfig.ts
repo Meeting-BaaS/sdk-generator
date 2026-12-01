@@ -14,6 +14,8 @@ import type { UpdateCalendarBotRequestBodyAllOfTwoMeetConfigAnyOf } from "./upda
 - email_group: pool selector (preferred — takes priority).
 - fallback: 'fail' (default) or 'anonymous' on saturation.
 
+A login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.
+
 Leave null for anonymous Meet joins, Zoom, or Microsoft Teams.
  */
 export type UpdateCalendarBotRequestBodyAllOfTwoMeetConfig =

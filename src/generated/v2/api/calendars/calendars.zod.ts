@@ -1252,13 +1252,32 @@ export const createCalendarBotBodyTimeoutConfigGracePeriodMax = 600
 export const createCalendarBotBodyTimeoutConfigMaxRecordingDurationMinOne = 7200
 export const createCalendarBotBodyTimeoutConfigMaxRecordingDurationMaxOne = 43200
 export const createCalendarBotBodyTimeoutConfigMaxRecordingDurationDefault = null
+export const createCalendarBotBodyTimeoutConfigBotDetectionActivateAfterDefault = 300
+export const createCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMin = 60
+
+export const createCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMax = 3600
+export const createCalendarBotBodyTimeoutConfigBotDetectionTimeoutDefault = 30
+export const createCalendarBotBodyTimeoutConfigBotDetectionTimeoutMin = 10
+
+export const createCalendarBotBodyTimeoutConfigBotDetectionTimeoutMax = 1800
+export const createCalendarBotBodyTimeoutConfigBotDetectionDetectSameAccountBotsDefault = false
+export const createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesItemMax = 200
+export const createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesDefault = []
+export const createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesMax = 50
+export const createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchModeDefault = "word"
+export const createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesDefault = {
+  matches: [],
+  match_mode: "word" as const
+}
+export const createCalendarBotBodyTimeoutConfigBotDetectionDefault = null
 export const createCalendarBotBodyTimeoutConfigDefault = {
   waiting_room_timeout: 600,
   no_one_joined_timeout: 600,
   silence_timeout: 600,
   everyone_left_timeout: 30,
   grace_period: 0,
-  max_recording_duration: null
+  max_recording_duration: null,
+  bot_detection: null
 }
 export const createCalendarBotBodyZoomConfigCredentialIdRegExp =
   /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/
@@ -1347,7 +1366,7 @@ export const createCalendarBotBody = zod
       .array(zod.string())
       .default(createCalendarBotBodyIgnoredParticipantNamesDefault)
       .describe(
-        "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants matching these names when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging).\n\nBy ignoring other bots' participant names, each bot can correctly detect when human participants have left and leave the meeting rather than remaining indefinitely."
+        "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection."
       ),
     recording_mode: zod
       .enum(["audio_only", "speaker_view", "gallery_view"])
@@ -1412,11 +1431,69 @@ export const createCalendarBotBody = zod
           .optional()
           .describe(
             "The maximum recording duration in seconds. When set, the bot will automatically end the recording after this duration regardless of silence or participant activity. When null, the default 4-hour internal timeout applies.\n\nRange: 7200–43200 seconds (2–12 hours)"
+          ),
+        bot_detection: zod
+          .object({
+            activate_after: zod
+              .number()
+              .min(createCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMin)
+              .max(createCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMax)
+              .default(createCalendarBotBodyTimeoutConfigBotDetectionActivateAfterDefault)
+              .describe(
+                "Seconds after recording starts before the bot may leave because only bots remain. Participant lists can be wrong in the first minutes of a call (especially on Microsoft Teams), hence the 60-second minimum.\n\nDefault: 300 (5 minutes)\nMinimum: 60\nMaximum: 3600 (1 hour)"
+              ),
+            timeout: zod
+              .number()
+              .min(createCalendarBotBodyTimeoutConfigBotDetectionTimeoutMin)
+              .max(createCalendarBotBodyTimeoutConfigBotDetectionTimeoutMax)
+              .default(createCalendarBotBodyTimeoutConfigBotDetectionTimeoutDefault)
+              .describe(
+                "Seconds that only bots must remain (and, on Google Meet and Microsoft Teams, the call must stay silent) before the bot leaves. A human reappearing resets it.\n\nDefault: 30\nMinimum: 10\nMaximum: 1800 (30 minutes)"
+              ),
+            detect_same_account_bots: zod
+              .boolean()
+              .optional()
+              .describe(
+                "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false"
+              ),
+            participant_names: zod
+              .object({
+                matches: zod
+                  .array(
+                    zod
+                      .string()
+                      .min(1)
+                      .max(
+                        createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesItemMax
+                      )
+                  )
+                  .max(createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesMax)
+                  .default(
+                    createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesDefault
+                  )
+                  .describe(
+                    "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character."
+                  ),
+                match_mode: zod
+                  .enum(["word"])
+                  .default(
+                    createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchModeDefault
+                  )
+                  .describe(
+                    "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |"
+                  )
+              })
+              .default(createCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesDefault)
+          })
+          .or(zod.null())
+          .optional()
+          .describe(
+            "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call."
           )
       })
       .default(createCalendarBotBodyTimeoutConfigDefault)
       .describe(
-        "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours)."
+        "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot."
       ),
     zoom_config: zod
       .object({
@@ -1490,7 +1567,7 @@ export const createCalendarBotBody = zod
       .or(zod.null())
       .optional()
       .describe(
-        "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams."
+        "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams."
       ),
     teams_config: zod
       .object({
@@ -1774,13 +1851,32 @@ export const updateCalendarBotBodyTimeoutConfigGracePeriodMax = 600
 export const updateCalendarBotBodyTimeoutConfigMaxRecordingDurationMinOne = 7200
 export const updateCalendarBotBodyTimeoutConfigMaxRecordingDurationMaxOne = 43200
 export const updateCalendarBotBodyTimeoutConfigMaxRecordingDurationDefault = null
+export const updateCalendarBotBodyTimeoutConfigBotDetectionActivateAfterDefault = 300
+export const updateCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMin = 60
+
+export const updateCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMax = 3600
+export const updateCalendarBotBodyTimeoutConfigBotDetectionTimeoutDefault = 30
+export const updateCalendarBotBodyTimeoutConfigBotDetectionTimeoutMin = 10
+
+export const updateCalendarBotBodyTimeoutConfigBotDetectionTimeoutMax = 1800
+export const updateCalendarBotBodyTimeoutConfigBotDetectionDetectSameAccountBotsDefault = false
+export const updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesItemMax = 200
+export const updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesDefault = []
+export const updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesMax = 50
+export const updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchModeDefault = "word"
+export const updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesDefault = {
+  matches: [],
+  match_mode: "word" as const
+}
+export const updateCalendarBotBodyTimeoutConfigBotDetectionDefault = null
 export const updateCalendarBotBodyTimeoutConfigDefault = {
   waiting_room_timeout: 600,
   no_one_joined_timeout: 600,
   silence_timeout: 600,
   everyone_left_timeout: 30,
   grace_period: 0,
-  max_recording_duration: null
+  max_recording_duration: null,
+  bot_detection: null
 }
 export const updateCalendarBotBodyZoomConfigCredentialIdRegExp =
   /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/
@@ -1883,7 +1979,7 @@ export const updateCalendarBotBody = zod
           .array(zod.string())
           .default(updateCalendarBotBodyIgnoredParticipantNamesDefault)
           .describe(
-            "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants matching these names when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging).\n\nBy ignoring other bots' participant names, each bot can correctly detect when human participants have left and leave the meeting rather than remaining indefinitely."
+            "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection."
           ),
         recording_mode: zod
           .enum(["audio_only", "speaker_view", "gallery_view"])
@@ -1948,11 +2044,69 @@ export const updateCalendarBotBody = zod
               .optional()
               .describe(
                 "The maximum recording duration in seconds. When set, the bot will automatically end the recording after this duration regardless of silence or participant activity. When null, the default 4-hour internal timeout applies.\n\nRange: 7200–43200 seconds (2–12 hours)"
+              ),
+            bot_detection: zod
+              .object({
+                activate_after: zod
+                  .number()
+                  .min(updateCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMin)
+                  .max(updateCalendarBotBodyTimeoutConfigBotDetectionActivateAfterMax)
+                  .default(updateCalendarBotBodyTimeoutConfigBotDetectionActivateAfterDefault)
+                  .describe(
+                    "Seconds after recording starts before the bot may leave because only bots remain. Participant lists can be wrong in the first minutes of a call (especially on Microsoft Teams), hence the 60-second minimum.\n\nDefault: 300 (5 minutes)\nMinimum: 60\nMaximum: 3600 (1 hour)"
+                  ),
+                timeout: zod
+                  .number()
+                  .min(updateCalendarBotBodyTimeoutConfigBotDetectionTimeoutMin)
+                  .max(updateCalendarBotBodyTimeoutConfigBotDetectionTimeoutMax)
+                  .default(updateCalendarBotBodyTimeoutConfigBotDetectionTimeoutDefault)
+                  .describe(
+                    "Seconds that only bots must remain (and, on Google Meet and Microsoft Teams, the call must stay silent) before the bot leaves. A human reappearing resets it.\n\nDefault: 30\nMinimum: 10\nMaximum: 1800 (30 minutes)"
+                  ),
+                detect_same_account_bots: zod
+                  .boolean()
+                  .optional()
+                  .describe(
+                    "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false"
+                  ),
+                participant_names: zod
+                  .object({
+                    matches: zod
+                      .array(
+                        zod
+                          .string()
+                          .min(1)
+                          .max(
+                            updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesItemMax
+                          )
+                      )
+                      .max(updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesMax)
+                      .default(
+                        updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchesDefault
+                      )
+                      .describe(
+                        "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character."
+                      ),
+                    match_mode: zod
+                      .enum(["word"])
+                      .default(
+                        updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesMatchModeDefault
+                      )
+                      .describe(
+                        "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |"
+                      )
+                  })
+                  .default(updateCalendarBotBodyTimeoutConfigBotDetectionParticipantNamesDefault)
+              })
+              .or(zod.null())
+              .optional()
+              .describe(
+                "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call."
               )
           })
           .default(updateCalendarBotBodyTimeoutConfigDefault)
           .describe(
-            "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours)."
+            "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot."
           ),
         zoom_config: zod
           .object({
@@ -2026,7 +2180,7 @@ export const updateCalendarBotBody = zod
           .or(zod.null())
           .optional()
           .describe(
-            "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams."
+            "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams."
           ),
         teams_config: zod
           .object({
