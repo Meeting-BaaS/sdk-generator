@@ -9,4 +9,4 @@
 /**
  * Meeting title when the platform exposes it, else null
  */
-export type BotWebhookMeetingMetadataDataMetadataTitle = string | null
+export type BotWebhookMeetingMetadataInputDataTitle = string | null

@@ -6,8 +6,6 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { BotWebhookParticipantUpdatedInputDataEventId } from "./botWebhookParticipantUpdatedInputDataEventId"
-import type { BotWebhookParticipantUpdatedInputDataParticipant } from "./botWebhookParticipantUpdatedInputDataParticipant"
-import type { BotWebhookParticipantUpdatedInputDataState } from "./botWebhookParticipantUpdatedInputDataState"
 
 export type BotWebhookParticipantUpdatedInputData = {
   /**
@@ -24,9 +22,14 @@ export type BotWebhookParticipantUpdatedInputData = {
   participant_event_id: string
   /** Event kind, mirrors the webhook event name */
   type: "updated"
-  participant: BotWebhookParticipantUpdatedInputDataParticipant
-  /** Settled media state after coalescing */
-  state: BotWebhookParticipantUpdatedInputDataState
+  /** Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII */
+  participant_id: string
+  /** Whether the participant is sending audio */
+  mic: boolean
+  /** Whether the participant is sending video */
+  camera: boolean
+  /** Whether the participant is sharing their screen */
+  screenshare: boolean
   /**
    * ISO 8601 timestamp when the first flip was observed
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$

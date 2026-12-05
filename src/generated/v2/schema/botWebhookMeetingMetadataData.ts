@@ -6,7 +6,7 @@
  * OpenAPI spec version: 2.0.0
  */
 import type { BotWebhookMeetingMetadataDataEventId } from "./botWebhookMeetingMetadataDataEventId"
-import type { BotWebhookMeetingMetadataDataMetadata } from "./botWebhookMeetingMetadataDataMetadata"
+import type { BotWebhookMeetingMetadataDataTitle } from "./botWebhookMeetingMetadataDataTitle"
 
 export type BotWebhookMeetingMetadataData = {
   /**
@@ -23,7 +23,16 @@ export type BotWebhookMeetingMetadataData = {
   participant_event_id: string
   /** Event kind, mirrors the webhook event name */
   type: "metadata"
-  metadata: BotWebhookMeetingMetadataDataMetadata
+  /** Meeting platform, e.g. "microsoft_teams" */
+  platform: string
+  /** Meeting title when the platform exposes it, else null */
+  title: BotWebhookMeetingMetadataDataTitle
+  /**
+   * Humans the event pipeline had seen at its first roster snapshot (may undercount by the first-frame lag; the joined events carry the real attendance)
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  participant_count: number
   /**
    * ISO 8601 timestamp of the first roster snapshot
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
