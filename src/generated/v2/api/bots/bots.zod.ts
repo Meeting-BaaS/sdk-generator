@@ -116,6 +116,8 @@ export const createBotBodyStreamingConfigTranscriptionRegionDefault = null
 export const createBotBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const createBotBodyStreamingConfigTranscriptionDefault = null
 export const createBotBodyStreamingConfigDefault = null
+export const createBotBodyOutputMediaCameraConfigUrlMax = 4096
+export const createBotBodyOutputMediaDefault = null
 export const createBotBodyTranscriptionEnabledDefault = false
 export const createBotBodyTranscriptionConfigProviderDefault = "gladia"
 export const createBotBodyTranscriptionConfigApiKeyDefault = null
@@ -496,6 +498,28 @@ export const createBotBody = zod.object({
     })
     .or(zod.null())
     .optional(),
+  output_media: zod
+    .object({
+      camera: zod
+        .object({
+          kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+          config: zod.object({
+            url: zod
+              .string()
+              .url()
+              .max(createBotBodyOutputMediaCameraConfigUrlMax)
+              .describe(
+                "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+              )
+          })
+        })
+        .describe("The bot's camera.")
+    })
+    .or(zod.null())
+    .optional()
+    .describe(
+      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+    ),
   transcription_enabled: zod
     .boolean()
     .optional()
@@ -927,6 +951,8 @@ export const batchCreateBotsBodyStreamingConfigTranscriptionRegionDefault = null
 export const batchCreateBotsBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const batchCreateBotsBodyStreamingConfigTranscriptionDefault = null
 export const batchCreateBotsBodyStreamingConfigDefault = null
+export const batchCreateBotsBodyOutputMediaCameraConfigUrlMax = 4096
+export const batchCreateBotsBodyOutputMediaDefault = null
 export const batchCreateBotsBodyTranscriptionEnabledDefault = false
 export const batchCreateBotsBodyTranscriptionConfigProviderDefault = "gladia"
 export const batchCreateBotsBodyTranscriptionConfigApiKeyDefault = null
@@ -1309,6 +1335,28 @@ export const batchCreateBotsBodyItem = zod.object({
     })
     .or(zod.null())
     .optional(),
+  output_media: zod
+    .object({
+      camera: zod
+        .object({
+          kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+          config: zod.object({
+            url: zod
+              .string()
+              .url()
+              .max(batchCreateBotsBodyOutputMediaCameraConfigUrlMax)
+              .describe(
+                "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+              )
+          })
+        })
+        .describe("The bot's camera.")
+    })
+    .or(zod.null())
+    .optional()
+    .describe(
+      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+    ),
   transcription_enabled: zod
     .boolean()
     .optional()
@@ -1416,6 +1464,7 @@ export const getBotDetailsResponseDataParticipantsItemIdMinOne = -90071992547409
 export const getBotDetailsResponseDataParticipantsItemIdMaxOne = 9007199254740991
 export const getBotDetailsResponseDataSpeakersItemIdMinOne = -9007199254740991
 export const getBotDetailsResponseDataSpeakersItemIdMaxOne = 9007199254740991
+export const getBotDetailsResponseDataOutputMediaCameraConfigUrlMax = 4096
 export const getBotDetailsResponseDataZoomConfigCredentialIdRegExpOne =
   /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/
 export const getBotDetailsResponseDataMeetLoginCredentialIdRegExpOne =
@@ -1681,6 +1730,25 @@ export const getBotDetailsResponse = zod.object({
       .record(zod.string(), zod.any())
       .or(zod.null())
       .describe("Custom metadata associated with the bot"),
+    output_media: zod
+      .object({
+        camera: zod
+          .object({
+            kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+            config: zod.object({
+              url: zod
+                .string()
+                .url()
+                .max(getBotDetailsResponseDataOutputMediaCameraConfigUrlMax)
+                .describe(
+                  "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+                )
+            })
+          })
+          .describe("The bot's camera.")
+      })
+      .or(zod.null())
+      .describe("The webpage shown as the bot's camera, as sent at creation (null if not set)"),
     zoom_config: zod
       .object({
         credential_id: zod
@@ -2462,6 +2530,8 @@ export const createScheduledBotBodyStreamingConfigTranscriptionRegionDefault = n
 export const createScheduledBotBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const createScheduledBotBodyStreamingConfigTranscriptionDefault = null
 export const createScheduledBotBodyStreamingConfigDefault = null
+export const createScheduledBotBodyOutputMediaCameraConfigUrlMax = 4096
+export const createScheduledBotBodyOutputMediaDefault = null
 export const createScheduledBotBodyTranscriptionEnabledDefault = false
 export const createScheduledBotBodyTranscriptionConfigProviderDefault = "gladia"
 export const createScheduledBotBodyTranscriptionConfigApiKeyDefault = null
@@ -2853,6 +2923,28 @@ export const createScheduledBotBody = zod
       })
       .or(zod.null())
       .optional(),
+    output_media: zod
+      .object({
+        camera: zod
+          .object({
+            kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+            config: zod.object({
+              url: zod
+                .string()
+                .url()
+                .max(createScheduledBotBodyOutputMediaCameraConfigUrlMax)
+                .describe(
+                  "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+                )
+            })
+          })
+          .describe("The bot's camera.")
+      })
+      .or(zod.null())
+      .optional()
+      .describe(
+        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+      ),
     transcription_enabled: zod
       .boolean()
       .optional()
@@ -3211,6 +3303,8 @@ export const batchCreateScheduledBotsBodyStreamingConfigTranscriptionRegionDefau
 export const batchCreateScheduledBotsBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const batchCreateScheduledBotsBodyStreamingConfigTranscriptionDefault = null
 export const batchCreateScheduledBotsBodyStreamingConfigDefault = null
+export const batchCreateScheduledBotsBodyOutputMediaCameraConfigUrlMax = 4096
+export const batchCreateScheduledBotsBodyOutputMediaDefault = null
 export const batchCreateScheduledBotsBodyTranscriptionEnabledDefault = false
 export const batchCreateScheduledBotsBodyTranscriptionConfigProviderDefault = "gladia"
 export const batchCreateScheduledBotsBodyTranscriptionConfigApiKeyDefault = null
@@ -3604,6 +3698,28 @@ export const batchCreateScheduledBotsBodyItem = zod
       })
       .or(zod.null())
       .optional(),
+    output_media: zod
+      .object({
+        camera: zod
+          .object({
+            kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+            config: zod.object({
+              url: zod
+                .string()
+                .url()
+                .max(batchCreateScheduledBotsBodyOutputMediaCameraConfigUrlMax)
+                .describe(
+                  "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+                )
+            })
+          })
+          .describe("The bot's camera.")
+      })
+      .or(zod.null())
+      .optional()
+      .describe(
+        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+      ),
     transcription_enabled: zod
       .boolean()
       .optional()
@@ -3715,6 +3831,7 @@ export const getScheduledBotDetailsParams = zod.object({
 
 export const getScheduledBotDetailsResponseDataBotIdRegExp =
   /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/
+export const getScheduledBotDetailsResponseDataOutputMediaCameraConfigUrlMax = 4096
 export const getScheduledBotDetailsResponseDataJoinAtRegExp =
   /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$/
 export const getScheduledBotDetailsResponseDataCreatedAtRegExp =
@@ -3767,6 +3884,25 @@ export const getScheduledBotDetailsResponse = zod.object({
       .describe("The UUID of the scheduled bot"),
     bot_name: zod.string().describe("The name of the scheduled bot"),
     bot_image: zod.string().or(zod.null()).describe("The image URL for the bot (null if not set)"),
+    output_media: zod
+      .object({
+        camera: zod
+          .object({
+            kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+            config: zod.object({
+              url: zod
+                .string()
+                .url()
+                .max(getScheduledBotDetailsResponseDataOutputMediaCameraConfigUrlMax)
+                .describe(
+                  "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+                )
+            })
+          })
+          .describe("The bot's camera.")
+      })
+      .or(zod.null())
+      .describe("The webpage shown as the bot's camera (null if not set)"),
     meeting_url: zod.string().describe("The URL of the meeting"),
     meeting_platform: zod.enum(["zoom", "meet", "teams"]).describe("The platform of the meeting"),
     recording_mode: zod
@@ -4051,6 +4187,7 @@ export const updateScheduledBotBodyStreamingConfigTranscriptionApiKeyDefault = n
 export const updateScheduledBotBodyStreamingConfigTranscriptionRegionDefault = null
 export const updateScheduledBotBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const updateScheduledBotBodyStreamingConfigTranscriptionDefault = null
+export const updateScheduledBotBodyOutputMediaCameraConfigUrlMax = 4096
 export const updateScheduledBotBodyTranscriptionConfigProviderDefault = "gladia"
 export const updateScheduledBotBodyTranscriptionConfigApiKeyDefault = null
 export const updateScheduledBotBodyTranscriptionConfigRegionDefault = null
@@ -4437,6 +4574,28 @@ export const updateScheduledBotBody = zod.object({
     })
     .or(zod.null())
     .optional(),
+  output_media: zod
+    .object({
+      camera: zod
+        .object({
+          kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+          config: zod.object({
+            url: zod
+              .string()
+              .url()
+              .max(updateScheduledBotBodyOutputMediaCameraConfigUrlMax)
+              .describe(
+                "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+              )
+          })
+        })
+        .describe("The bot's camera.")
+    })
+    .or(zod.null())
+    .optional()
+    .describe(
+      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+    ),
   transcription_enabled: zod
     .boolean()
     .optional()

@@ -18,6 +18,7 @@ import type { GetBotDetailsResponseInputDataExtra } from "./getBotDetailsRespons
 import type { GetBotDetailsResponseInputDataJoinedAt } from "./getBotDetailsResponseInputDataJoinedAt"
 import type { GetBotDetailsResponseInputDataMeetingPlatform } from "./getBotDetailsResponseInputDataMeetingPlatform"
 import type { GetBotDetailsResponseInputDataMeetLoginCredentialId } from "./getBotDetailsResponseInputDataMeetLoginCredentialId"
+import type { GetBotDetailsResponseInputDataOutputMedia } from "./getBotDetailsResponseInputDataOutputMedia"
 import type { GetBotDetailsResponseInputDataParticipantEvents } from "./getBotDetailsResponseInputDataParticipantEvents"
 import type { GetBotDetailsResponseInputDataParticipantsItem } from "./getBotDetailsResponseInputDataParticipantsItem"
 import type { GetBotDetailsResponseInputDataProviderUsage } from "./getBotDetailsResponseInputDataProviderUsage"
@@ -94,6 +95,8 @@ export type GetBotDetailsResponseInputData = {
   provider_usage: GetBotDetailsResponseInputDataProviderUsage
   /** Custom metadata associated with the bot */
   extra: GetBotDetailsResponseInputDataExtra
+  /** The webpage shown as the bot's camera, as sent at creation (null if not set) */
+  output_media: GetBotDetailsResponseInputDataOutputMedia
   /** Zoom configuration for this bot (null if not a Zoom bot or no zoom config provided) */
   zoom_config: GetBotDetailsResponseInputDataZoomConfig
   /** UUID of the meet login assigned to this bot for SAML SSO sign-in (null for anonymous bots or non-Meet platforms) */

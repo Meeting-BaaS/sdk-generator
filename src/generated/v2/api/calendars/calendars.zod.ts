@@ -1306,6 +1306,8 @@ export const createCalendarBotBodyStreamingConfigTranscriptionRegionDefault = nu
 export const createCalendarBotBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const createCalendarBotBodyStreamingConfigTranscriptionDefault = null
 export const createCalendarBotBodyStreamingConfigDefault = null
+export const createCalendarBotBodyOutputMediaCameraConfigUrlMax = 4096
+export const createCalendarBotBodyOutputMediaDefault = null
 export const createCalendarBotBodyTranscriptionEnabledDefault = false
 export const createCalendarBotBodyTranscriptionConfigProviderDefault = "gladia"
 export const createCalendarBotBodyTranscriptionConfigApiKeyDefault = null
@@ -1688,6 +1690,28 @@ export const createCalendarBotBody = zod
       })
       .or(zod.null())
       .optional(),
+    output_media: zod
+      .object({
+        camera: zod
+          .object({
+            kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+            config: zod.object({
+              url: zod
+                .string()
+                .url()
+                .max(createCalendarBotBodyOutputMediaCameraConfigUrlMax)
+                .describe(
+                  "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+                )
+            })
+          })
+          .describe("The bot's camera.")
+      })
+      .or(zod.null())
+      .optional()
+      .describe(
+        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+      ),
     transcription_enabled: zod
       .boolean()
       .optional()
@@ -1903,6 +1927,8 @@ export const updateCalendarBotBodyStreamingConfigTranscriptionApiKeyDefault = nu
 export const updateCalendarBotBodyStreamingConfigTranscriptionRegionDefault = null
 export const updateCalendarBotBodyStreamingConfigTranscriptionCustomParamsDefault = null
 export const updateCalendarBotBodyStreamingConfigTranscriptionDefault = null
+export const updateCalendarBotBodyOutputMediaCameraConfigUrlMax = 4096
+export const updateCalendarBotBodyOutputMediaDefault = null
 export const updateCalendarBotBodyTranscriptionConfigProviderDefault = "gladia"
 export const updateCalendarBotBodyTranscriptionConfigApiKeyDefault = null
 export const updateCalendarBotBodyTranscriptionConfigRegionDefault = null
@@ -2309,6 +2335,28 @@ export const updateCalendarBotBody = zod
           .optional()
           .describe(
             "The streaming configuration for the bot.\n\nRequired when `streaming_enabled` is `true`. Must not be provided when `streaming_enabled` is `false`.\n\n- `input_url`: Websocket stream URL that receives audio sent to the bot\n- `output_url`: Websocket stream URL where the bot sends audio\n- `audio_frequency`: Audio frequency in Hz (default: 24000)\n\nOmit this field to leave streaming configuration unchanged."
+          ),
+        output_media: zod
+          .object({
+            camera: zod
+              .object({
+                kind: zod.string().describe("What the camera shows. Only `webpage` is supported."),
+                config: zod.object({
+                  url: zod
+                    .string()
+                    .url()
+                    .max(updateCalendarBotBodyOutputMediaCameraConfigUrlMax)
+                    .describe(
+                      "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL."
+                    )
+                })
+              })
+              .describe("The bot's camera.")
+          })
+          .or(zod.null())
+          .optional()
+          .describe(
+            "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
           ),
         transcription_enabled: zod
           .boolean()

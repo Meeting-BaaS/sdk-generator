@@ -11,6 +11,7 @@ import type { CreateBotRequestBodyInputCallbackConfig } from "./createBotRequest
 import type { CreateBotRequestBodyInputEntryMessage } from "./createBotRequestBodyInputEntryMessage"
 import type { CreateBotRequestBodyInputExtra } from "./createBotRequestBodyInputExtra"
 import type { CreateBotRequestBodyInputMeetConfig } from "./createBotRequestBodyInputMeetConfig"
+import type { CreateBotRequestBodyInputOutputMedia } from "./createBotRequestBodyInputOutputMedia"
 import type { CreateBotRequestBodyInputRecordingMode } from "./createBotRequestBodyInputRecordingMode"
 import type { CreateBotRequestBodyInputStreamingConfig } from "./createBotRequestBodyInputStreamingConfig"
 import type { CreateBotRequestBodyInputTeamsConfig } from "./createBotRequestBodyInputTeamsConfig"
@@ -121,6 +122,12 @@ Useful for storing custom metadata, tracking information, or any other data you 
   /** Enable audio streaming for this bot. When enabled, the streaming_config property is used to provide the configuration. */
   streaming_enabled?: boolean
   streaming_config?: CreateBotRequestBodyInputStreamingConfig
+  /** Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).
+
+The page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: "webpage"` is supported.
+
+Available for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine). */
+  output_media?: CreateBotRequestBodyInputOutputMedia
   /** Enable transcription for this bot. When enabled, the transcription_config property is used to customise the transcription provider and parameters. */
   transcription_enabled?: boolean
   transcription_config?: CreateBotRequestBodyInputTranscriptionConfig

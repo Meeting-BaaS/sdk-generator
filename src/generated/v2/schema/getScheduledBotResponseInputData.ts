@@ -11,6 +11,7 @@ import type { GetScheduledBotResponseInputDataCancelledAt } from "./getScheduled
 import type { GetScheduledBotResponseInputDataEntryMessage } from "./getScheduledBotResponseInputDataEntryMessage"
 import type { GetScheduledBotResponseInputDataExtra } from "./getScheduledBotResponseInputDataExtra"
 import type { GetScheduledBotResponseInputDataMeetingPlatform } from "./getScheduledBotResponseInputDataMeetingPlatform"
+import type { GetScheduledBotResponseInputDataOutputMedia } from "./getScheduledBotResponseInputDataOutputMedia"
 import type { GetScheduledBotResponseInputDataRecordingMode } from "./getScheduledBotResponseInputDataRecordingMode"
 import type { GetScheduledBotResponseInputDataStatus } from "./getScheduledBotResponseInputDataStatus"
 import type { GetScheduledBotResponseInputDataStreamingConfig } from "./getScheduledBotResponseInputDataStreamingConfig"
@@ -28,6 +29,8 @@ export type GetScheduledBotResponseInputData = {
   bot_name: string
   /** The image URL for the bot (null if not set) */
   bot_image: GetScheduledBotResponseInputDataBotImage
+  /** The webpage shown as the bot's camera (null if not set) */
+  output_media: GetScheduledBotResponseInputDataOutputMedia
   /** The URL of the meeting */
   meeting_url: string
   /** The platform of the meeting */

@@ -11,6 +11,7 @@ import type { UpdateCalendarBotRequestBodyAllOfTwoCallbackConfig } from "./updat
 import type { UpdateCalendarBotRequestBodyAllOfTwoEntryMessage } from "./updateCalendarBotRequestBodyAllOfTwoEntryMessage"
 import type { UpdateCalendarBotRequestBodyAllOfTwoExtra } from "./updateCalendarBotRequestBodyAllOfTwoExtra"
 import type { UpdateCalendarBotRequestBodyAllOfTwoMeetConfig } from "./updateCalendarBotRequestBodyAllOfTwoMeetConfig"
+import type { UpdateCalendarBotRequestBodyAllOfTwoOutputMedia } from "./updateCalendarBotRequestBodyAllOfTwoOutputMedia"
 import type { UpdateCalendarBotRequestBodyAllOfTwoRecordingMode } from "./updateCalendarBotRequestBodyAllOfTwoRecordingMode"
 import type { UpdateCalendarBotRequestBodyAllOfTwoStreamingConfig } from "./updateCalendarBotRequestBodyAllOfTwoStreamingConfig"
 import type { UpdateCalendarBotRequestBodyAllOfTwoTeamsConfig } from "./updateCalendarBotRequestBodyAllOfTwoTeamsConfig"
@@ -125,6 +126,12 @@ Required when `streaming_enabled` is `true`. Must not be provided when `streamin
 
 Omit this field to leave streaming configuration unchanged. */
   streaming_config?: UpdateCalendarBotRequestBodyAllOfTwoStreamingConfig
+  /** Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).
+
+The page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: "webpage"` is supported.
+
+Available for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine). */
+  output_media?: UpdateCalendarBotRequestBodyAllOfTwoOutputMedia
   /** Enable or disable transcription for this bot.
 
 - Set to `true` to enable transcription (requires `transcription_config`)
