@@ -110,9 +110,11 @@ Useful for storing custom metadata, tracking information, or any other data you 
   streaming_config: CreateCalendarBotRequestBodyAllOfStreamingConfig
   /** Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).
 
-The page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: "webpage"` is supported.
+The page is shown at 1280x720, 15 fps. Only `camera` with `kind: "webpage"` is supported.
 
-Available for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine). */
+Available for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).
+
+See the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media). */
   output_media: CreateCalendarBotRequestBodyAllOfOutputMedia
   /** Enable transcription for this bot. When enabled, the transcription_config property is used to customise the transcription provider and parameters. */
   transcription_enabled: boolean

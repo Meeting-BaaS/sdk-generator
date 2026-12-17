@@ -518,7 +518,7 @@ export const createBotBody = zod.object({
     .or(zod.null())
     .optional()
     .describe(
-      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media)."
     ),
   transcription_enabled: zod
     .boolean()
@@ -1355,7 +1355,7 @@ export const batchCreateBotsBodyItem = zod.object({
     .or(zod.null())
     .optional()
     .describe(
-      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media)."
     ),
   transcription_enabled: zod
     .boolean()
@@ -2943,7 +2943,7 @@ export const createScheduledBotBody = zod
       .or(zod.null())
       .optional()
       .describe(
-        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media)."
       ),
     transcription_enabled: zod
       .boolean()
@@ -3718,7 +3718,7 @@ export const batchCreateScheduledBotsBodyItem = zod
       .or(zod.null())
       .optional()
       .describe(
-        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+        "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media)."
       ),
     transcription_enabled: zod
       .boolean()
@@ -4594,7 +4594,7 @@ export const updateScheduledBotBody = zod.object({
     .or(zod.null())
     .optional()
     .describe(
-      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Same shape as Recall's `output_media`; only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine)."
+      "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media)."
     ),
   transcription_enabled: zod
     .boolean()
